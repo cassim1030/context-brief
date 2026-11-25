@@ -1,0 +1,102 @@
+modules:
+  jira:projectPage:
+    - key: context-brief-project-page
+      resource: main
+      render: native
+      title: Context Brief
+  jira:projectSettingsPage:
+    - key: context-brief-settings
+      resource: main
+      render: native
+      title: Context Brief settings
+  rovo:mcp:
+    - key: context-brief-mcp
+      name: Context Brief MCP
+      tools:
+        - get-brief
+        - get-blockers
+        - get-dependency-chain
+  rovo:agent:
+    - key: context-brief-agent
+      name: Context Brief Agent
+      description: Answers questions about project risks, blockers and dependency chains from live Jira data.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Give me the brief for this space
+        - What is blocked right now?
+        - Show the dependency chain from the top risk
+      actions:
+        - get-brief
+        - get-blockers
+        - get-dependency-chain
+  action:
+    - key: get-brief
+      name: Get project brief
+      function: get-brief-fn
+      actionVerb: GET
+      description: >
+        Returns a deterministic decision brief for a Jira space: counts of open,
+        blocked, overdue and stale issues, the top 3 risks with reasons, the longest
+        dependency chain, this week's progress, recent decisions and per-person workload.
+      inputs:
+        projectKey:
+          title: Space key
+          type: string
+          required: true
+          description: The Jira space (project) key, for example CBD.
+    - key: get-blockers
+      name: Get blocked issues
+      function: get-blockers-fn
+      actionVerb: GET
+      description: >
+        Lists every open blocked or flagged issue in a Jira space, with what blocks
+        it and how many open issues it holds up.
+      inputs:
+        projectKey:
+          title: Space key
+          type: string
+          required: true
+          description: The Jira space (project) key, for example CBD.
+    - key: get-dependency-chain
+      name: Get dependency chain
+      function: get-chain-fn
+      actionVerb: GET
+      description: >
+        Follows "blocks" links from one Jira issue and returns the longest chain of
+        open issues that depend on it.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example CBD-2.
+  function:
+    - key: get-brief-fn
+      handler: index.getBrief
+    - key: get-blockers-fn
+      handler: index.getBlockers
+    - key: get-chain-fn
+      handler: index.getDependencyChain
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: agent-prompt
+    path: src/agent
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/dd2bffc7-c81a-4875-b74b-3ad820be6c29
+  rovo:
+    tag: ctxbrief
+    description: Deterministic Jira decision brief with risks, blockers and dependency chains
+    keywords:
+      - jira-risks
+      - blockers
+      - dependencies
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
