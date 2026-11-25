@@ -9,4 +9,9 @@ Built for Codegeist 2026, category Business Teams, aiming at the Best MCP App bo
 - Confluence macro renders the same brief from a configured issue key.
 - MCP tools (read-only, `api.asUser()`): `get-decision-brief`, `find-blockers`,
   `search-related-docs`, `get-issue-context`. See `skill.md` for how agents use them.
+- **Enable the MCP tools (required, site admin).** After installing, a site admin
+  must turn on "Expose tools to MCP-compatible apps" for Context Brief in
+  Atlassian Administration → Connected apps, for both Jira and Confluence.
+  The switch is OFF by default on a fresh install; until it is on, no MCP
+  tool is visible to any client (the issue panel and macro work without it).
 - Privacy policy: `PRIVACY.md`
